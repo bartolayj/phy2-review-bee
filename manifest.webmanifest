@@ -1,0 +1,25 @@
+{
+ "name": "Physics 2 Review Bee",
+ "short_name": "Review Bee",
+ "description": "Quiz-bee style review for Physics 2: sound and light.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0c1330",
+ "theme_color": "#1b2a6b",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
