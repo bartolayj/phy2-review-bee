@@ -192,7 +192,7 @@ details.tip summary { cursor: pointer; font-weight: 600; }
         <div class="rule"><b>No pressure</b><span>No medals. A summary shows what to revisit.</span></div>
       </div>
       <div class="panel">
-        <div class="row" style="margin-top:0"><button type="button" class="btn" id="p-start">Start mixed practice</button><span class="muted">10 questions drawn from all topics. About 15 minutes.</span></div>
+        <div class="row" style="margin-top:0"><button type="button" class="btn" id="p-start">Start mixed practice</button><span class="muted">5 questions drawn from all topics. About 7 minutes.</span></div>
       </div>
     </div>
 
@@ -336,7 +336,7 @@ var DATA = {"items": [{"id": 1, "t": 0, "level": "RU", "stem": "Sound travels th
     { code: 'AP', name: 'Average', pts: 2, blurb: 'Solve and apply. Two points per question.' },
     { code: 'AN', name: 'Difficult', pts: 3, blurb: 'Reason through combined ideas. Three points per question.' }
   ];
-  var PER = { quick: 5, standard: 10, full: 20 }, LIVES = 3, HINTS = 3, LETTERS = 'ABCD', KEEP = 12, MINRANK = 3;
+  var PER = { quick: 5, standard: 10, full: 20 }, LIVES = 3, HINTS = 3, LETTERS = 'ABCD', KEEP = 12, MINRANK = 3, PRACTICE = 5;
   var LABELS = { quick: 'Quick play', standard: 'Standard', full: 'Full contest' };
   var STYLES = ['practice', 'quiz', 'cards'];
   var TOPICHEAD = { practice: 'Practice a topic', quiz: 'Quiz on a topic', cards: 'Study a topic with flashcards' };
@@ -477,7 +477,7 @@ var DATA = {"items": [{"id": 1, "t": 0, "level": "RU", "stem": "Sound travels th
     } else if (style === 'practice') newPractice(items, 'Practice: ' + TOPICS[t].name);
     else newCards(shuffle(items), 'Flashcards: ' + TOPICS[t].name);
   }
-  $('p-start').onclick = function () { beep([523, 659], 0.1); newPractice(shuffle(ITEMS).slice(0, 10), 'Mixed practice'); };
+  $('p-start').onclick = function () { beep([523, 659], 0.1); newPractice(ITEMS, 'Mixed practice'); };
   $('c-start').onclick = function () { beep([523, 659], 0.1); newCards(shuffle(ITEMS).slice(0, 15), 'Mixed deck'); };
   setStyle(style);
 
@@ -512,7 +512,16 @@ var DATA = {"items": [{"id": 1, "t": 0, "level": "RU", "stem": "Sound travels th
     startRound();
   }
   $('start').onclick = function () { beep([523, 659], 0.1); newGame(ITEMS, LABELS[mode], mode); };
+  function practiceSet(pool) {
+    if (pool.length <= PRACTICE) return pool;
+    var levels = ROUNDS.map(function (r) { return r.code; });
+    var by = {}; levels.forEach(function (c) { by[c] = shuffle(pool.filter(function (it) { return it.level === c; })); });
+    var order = shuffle(levels), out = [], k = 0;
+    while (out.length < PRACTICE) { var q = by[order[k++ % order.length]]; if (q.length) out.push(q.pop()); }
+    return out.sort(function (a, b) { return levels.indexOf(a.level) - levels.indexOf(b.level); });
+  }
   function newPractice(items, label) {
+    items = practiceSet(items);
     G = baseGame('practice', 'Practice', label, 'practice', [{ def: { name: 'Practice', blurb: '' }, items: items }], items.length);
     G.i = 0; showQuestion();
   }
